@@ -1,0 +1,39 @@
+FoamFile { format ascii; class dictionary; object controlDict; }
+solver          incompressibleFluid;   // steady SIMPLE(C) when ddt is steadyState
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         10000;                 // max iterations
+deltaT          1;
+writeControl    timeStep;
+writeInterval   1000;
+purgeWrite      2;                     // keep only the 2 newest result folders
+writeFormat     ascii;                 // ascii so the python post-processing can read it
+writePrecision  10;
+runTimeModifiable true;
+
+aoa 0;
+functions
+{
+    // Temperature as a passive scalar: dT/dt + div(phi T) = div(D grad T)
+    // D = alphal*nu + alphat*nut = nu/Pr + nut/Prt  (Pr = 0.713, Prt = 0.85)
+    T
+    {
+        type            scalarTransport;
+        libs            ("libsolverFunctionObjects.so");
+        field           T;
+        diffusivity     viscosity;
+        alphal          1.40252454418;   // 1/Pr  = 1/0.713
+        alphat          1.17647058824;   // 1/Prt = 1/0.85
+        writeControl    writeTime;
+    }
+    #includeFunc forceCoeffsIncompressible
+    (
+        patches=(wall), magUInf=1, lRef=1, Aref=1,
+        CofR=(0.25 0 0), pitchAxis=(0 0 1),
+        liftDir=(0 1 0),
+        dragDir=(1 0 0)
+    )
+    #includeFunc residuals(p, U, k, omega, T)
+    #includeFunc yPlus
+}

@@ -1,0 +1,92 @@
+NACA 0012 Part 2 - heated airfoil (forced convection) - OpenFOAM 14
+====================================================================
+Question: how much heat does a 60 C airfoil lose to 25 C air, where on the surface
+does it lose it, and how does that change with angle of attack (0, 5, 10 deg)?
+
+SETUP (same flow setup as the validated Part 1 cases)
+  Mesh:        NASA TMR C-grid 449x129 (57,344 cells, 256 wall faces), y+ < 1 on the airfoil
+  Flow:        Re = 6e6 (chord 1 m), incompressible, steady SIMPLEC, k-omega SST, 2nd-order upwind
+               (solved non-dimensionally: U = 1 m/s, nu = 1.6667e-7 m2/s - only Re matters)
+  Temperature: solved as a passive scalar with OpenFOAM's scalarTransport function object
+                 dT/dt + div(phi T) = div(D grad T),  D = nu/Pr + nut/Prt,  Pr = 0.713, Prt = 0.85
+               "passive" = temperature does not change the flow (constant air properties,
+               no buoyancy, no viscous heating). Fine for a 35 K difference at M ~0.15.
+  T BCs:       airfoil wall fixed 60 C (333.15 K); far field 25 C where air enters,
+               zero gradient where it leaves (inletOutlet); initial field 25 C
+  Runs:        3 cases at once, 2 cores each. 0 deg 10,000 it (35 min), 5 and 10 deg 8,000 it
+               (29-31 min). CL/CD change < 3e-5 over the last 1000 iterations; average Nu
+               changed by only 0.003 % between iteration 1000 and 10,000 at 0 deg.
+
+HOW THE HEAT TRANSFER IS COMPUTED (scripts/post.py)
+  At each wall face: dT/dn = (T_wall - T_first cell) / d   (d = wall distance of the first cell
+  centre; y+ < 1 so T varies linearly across that cell; nut = 0 at the wall)
+    local Nu (chord based)  Nu_c = c (T_wall - T_cell) / (d (T_wall - T_inf))
+    h = Nu_c k_air / c,  q = h (T_wall - T_inf)
+  Average h = integral of h along the surface / surface length (per side, and both sides).
+  Nu itself does not depend on the gas properties. For h in W/m2K: k_air = 0.0261 W/mK
+  (air at 25 C, Incropera Table A.4). This corresponds to the Ladson wind-tunnel condition
+  of Part 1 (U = 52 m/s, nu = 8.68e-6 m2/s, pressurised air rho ~ 2.1 kg/m3, chord 1 m).
+  Note: the plan's rho = 1.196 kg/m3 does not fit nu = 8.68e-6 (it would give k = 0.0146,
+  not air), so k_air was taken directly from the property table instead.
+
+RESULTS
+  alpha   CL       CD        Nu_avg   Nu_upper  Nu_lower   h_avg   h_upper  h_lower   Q per m span
+  (deg)                      (both)                        (W/m2K)                    (W, dT = 35 K)
+   0     0.0000   0.007947   8090     8090      8090       211.1   211.1    211.1     15,069
+   5     0.5480   0.008635   8088     8770      7406       211.1   228.9    193.3     15,065
+  10     1.0746   0.011254   8045     9317      6773       210.0   243.2    176.8     14,986
+
+  - 10 deg CL/CD match the Part 1 validated case (1.0744 / 0.01125): adding temperature did
+    not change the flow, as expected for a passive scalar.
+  - Total heat loss hardly changes with angle (-0.6 % from 0 to 10 deg), but it moves between
+    the sides: the upper (suction) side gains +15 % and the lower side loses -16 % at 10 deg.
+    The faster air over the upper surface thins the thermal boundary layer there.
+  - Local Nu peaks near the leading edge (just after transition) and falls towards the
+    trailing edge as the boundary layer thickens (plots/local_Nu_vs_xc.png).
+  - SST predicts a short laminar-like region at the leading edge (low freestream turbulence,
+    Tu = 0.05 %): heat transfer dips there and jumps up at transition, at about Re_x = 1.5e5
+    (x/c ~ 0.025) at 0 deg. On the lower side at 10 deg the dip moves back to x/c ~ 0.06
+    (favourable pressure gradient keeps the boundary layer laminar longer).
+
+VALIDATION AT 0 DEG (flat-plate correlations, Incropera ch. 7; Re_L = 6e6, Pr = 0.713)
+  Average Nu per side:
+    CFD (each side)                                    8090
+    Fully turbulent  0.037 Re^0.8 Pr^1/3               8745    CFD -7.5 %
+    Mixed lam/turb   (0.037 Re^0.8 - 871) Pr^1/3       7967    CFD +1.5 %  (assumes transition at Re_x = 5e5)
+  Local Nu_x vs 0.0296 Re_x^0.8 Pr^1/3 (turbulent part, x = surface distance from LE):
+    Re_x 3e5 - 1e6  : -2.0 %     Re_x 1e6 - 3e6 : -0.3 %
+    Re_x 3e6 - 5e6  : -5.0 %     Re_x 5e6 - 5.9e6 (last 15 % of chord): -12.7 %
+  Reading: where the airfoil behaves like a flat plate (mid-chord, turbulent), CFD is within
+  0.3-2 % of the correlation. The lower average (-7.5 % vs fully turbulent) comes from the two
+  places where an airfoil is not a flat plate: the short laminar region at the leading edge,
+  and the adverse pressure gradient near the trailing edge, which thickens the boundary layer
+  and lowers h. Both are physical; the fully-turbulent and mixed correlations bracket the CFD.
+
+FILES
+  results.csv                     CL, CD, Cm, average h and Nu (total/upper/lower), heat loss per angle
+  run_Xdeg/wall_heat_transfer.csv local x/c, y/c, arc length, h, q, Nu_c, Nu_x, Re_x on each side
+  run_Xdeg/forceCoeffs.dat        CL/CD history; residuals.dat residual history
+  run_Xdeg/case_setup/            the OpenFOAM case files (0, constant, system), with comments
+  run_Xdeg/summary.txt            what each case file does (plain English)
+  plots/temperature_Xdeg.png      temperature field around the airfoil (25-40 C scale)
+  plots/temperature_TE_Xdeg.png   trailing-edge close-up: heated boundary layers merging into the wake
+  plots/velocity_Xdeg.png         velocity magnitude
+  plots/local_Nu_vs_xc.png        local Nu along both surfaces, all angles
+  plots/average_Nu_vs_angle.png   average Nu vs angle (upper / lower / total)
+  plots/validation_0deg_local_Nu.png  CFD vs turbulent and laminar flat-plate correlations
+  plots/residuals.png             residual histories (incl. T)
+  scripts/make_cases.sh           builds the 3 cases from the Part 1 10 deg case
+  scripts/run_all.sh              runs them (note --bind-to none, see below)
+  scripts/post.py, foamio.py      wall heat transfer from the OpenFOAM fields
+  scripts/plots.py                all figures
+
+PROBLEMS / NOTES
+  - First launch ran ~40x too slowly: each mpirun pinned its 2 processes to cores 0-1, so all
+    three runs shared 2 cores. Fixed with "mpirun --bind-to none"; restarted from scratch.
+  - The thermal boundary layer is very thin (about 0.0001 c at the leading edge, ~0.01 c near
+    the trailing edge), so the full-airfoil temperature plots mostly show the thermal wake.
+  - Limitations: constant properties, passive temperature (no buoyancy or viscous heating),
+    one mesh level (the Part 1 medium grid; no separate thermal mesh study), SST without a
+    transition model, so the leading-edge laminar region is the model's guess, not a
+    tuned prediction.
+  - WSL cases: ~/OpenFOAM/mahamudul_hasan-14/run/naca0012_heated_{0,5,10}deg

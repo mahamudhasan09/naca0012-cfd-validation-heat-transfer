@@ -1,0 +1,41 @@
+Heated NACA 0012, alpha = 10 deg - OpenFOAM 14 (foamRun, incompressibleFluid)
+=========================================================================
+RESULT  CL 1.0746   CD 0.011254   (8000 iterations)
+        average Nu 8045 (upper 9317, lower 6773)
+        average h  210.0 W/m2K (upper 243.2, lower 176.8)
+        heat loss  14986 W per metre of span (60 C wall, 25 C air)
+
+WHAT EACH FILE DOES (case_setup/)
+ 0/        starting values and boundary conditions of every field
+   U       velocity. Uinf = (0.98481 0.17365 0) = 1 m/s at 10 deg; the airfoil stays fixed and the air is
+           turned instead. Wall: noSlip (air sticks to the surface). Far field: freestreamVelocity.
+   p       kinematic pressure (p/rho). Far field freestreamPressure = 0, wall zeroGradient.
+   k, omega, nut  turbulence (k-omega SST): k = 0 at the wall, omega from a low-Re wall
+           function, tiny freestream turbulence (Tu 0.05 %, the NASA TMR values).
+   T       NEW in Part 2: temperature [K]. Wall fixedValue 333.15 K (60 C); far field
+           inletOutlet: 298.15 K (25 C) where air flows in, zero gradient where it flows out.
+ constant/
+   physicalProperties   nu = 1.6667e-7 m2/s -> Re = U c / nu = 6e6
+   momentumTransport    turbulence model = kOmegaSST
+   (polyMesh, the NASA 449x129 mesh, is in the WSL case, not copied here)
+ system/
+   controlDict  run control: up to 8000 iterations, writes every 1000.
+                functions{} = things computed while the solver runs:
+                  T              scalarTransport: solves the temperature equation each
+                                 iteration on top of the flow, with D = nu/Pr + nut/Prt
+                                 (alphal = 1/0.713, alphat = 1/0.85)
+                  forceCoeffs    CL, CD, Cm; liftDir (-0.17365 0.98481 0), dragDir (0.98481 0.17365 0)
+                                 (lift is perpendicular to the oncoming air, drag along it)
+                  residuals      how much each equation still changes per iteration
+                  yPlus          checks the first cell is inside the viscous sublayer (y+ < 1)
+   fvSchemes    discretisation: steady state, 2nd-order linearUpwind for U, k, omega and T
+   fvSolution   linear solvers and SIMPLEC settings; T uses the same smoothSolver as U/k/omega
+                and an under-relaxation of 0.9
+   decomposeParDict  split the mesh into 2 parts for 2 CPU cores
+
+OTHER FILES HERE
+ wall_heat_transfer.csv  per wall face: side, x/c, y/c, arc length from the leading edge,
+                         h [W/m2K], q [W/m2], Nu (chord based), Nu_x and Re_x (surface distance)
+ forceCoeffs.dat         Cm, CD, CL every iteration
+ residuals.dat           residual history (p, Ux, Uy, k, omega, T)
+ log.foamRun_tail.txt    last lines of the solver log; run_timing.txt wall-clock time

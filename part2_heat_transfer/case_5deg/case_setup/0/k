@@ -1,0 +1,10 @@
+FoamFile { format ascii; class volScalarField; object k; }
+// Turbulent kinetic energy [m2/s2]. TMR freestream: Tu = 0.052 %  ->  k = 1.5 (Tu U)^2
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 4.056e-07;
+boundaryField
+{
+    wall          { type fixedValue; value uniform 1e-15; }   // k = 0 at a resolved (y+~1) wall
+    farfield      { type inletOutlet; inletValue uniform 4.056e-07; value uniform 4.056e-07; }
+    frontAndBack  { type empty; }
+}

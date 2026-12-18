@@ -1,0 +1,10 @@
+FoamFile { format ascii; class volScalarField; object omega; }
+// Specific dissipation [1/s]. TMR freestream: nut/nu = 0.009 -> omega = k/nut
+dimensions      [0 0 -1 0 0 0 0];
+internalField   uniform 270.4;
+boundaryField
+{
+    wall          { type omegaWallFunction; value uniform 270.4; }  // switches to viscous-sublayer value at y+ ~ 1
+    farfield      { type inletOutlet; inletValue uniform 270.4; value uniform 270.4; }
+    frontAndBack  { type empty; }
+}

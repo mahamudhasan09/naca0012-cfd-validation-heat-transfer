@@ -1,0 +1,10 @@
+FoamFile { format ascii; class volScalarField; object T; }
+// Temperature [K]. Passive scalar (no effect on the flow): air 25 C, airfoil surface 60 C
+dimensions      [0 0 0 1 0 0 0];
+internalField   uniform 298.15;
+boundaryField
+{
+    wall          { type fixedValue; value uniform 333.15; }            // heated surface, 60 C
+    farfield      { type inletOutlet; inletValue uniform 298.15; value uniform 298.15; } // 25 C where air flows in, zero gradient where it flows out
+    frontAndBack  { type empty; }
+}

@@ -1,0 +1,11 @@
+FoamFile { format ascii; class volVectorField; object U; }
+// Velocity [m/s]. |U| = 1 m/s at 5 deg angle of attack: (cos a, sin a, 0)
+dimensions      [0 1 -1 0 0 0 0];
+Uinf            (0.996194698091746 0.0871557427476582 0);
+internalField   uniform $Uinf;
+boundaryField
+{
+    wall          { type noSlip; }                       // airfoil surface: no slip
+    farfield      { type freestreamVelocity; freestreamValue uniform $Uinf; value uniform $Uinf; }
+    frontAndBack  { type empty; }                        // 2D
+}

@@ -1,0 +1,10 @@
+FoamFile { format ascii; class volScalarField; object p; }
+// Kinematic pressure p/rho [m2/s2]; freestream gauge pressure = 0
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 0;
+boundaryField
+{
+    wall          { type zeroGradient; }
+    farfield      { type freestreamPressure; freestreamValue uniform 0; value uniform 0; }
+    frontAndBack  { type empty; }
+}

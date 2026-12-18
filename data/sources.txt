@@ -1,0 +1,18 @@
+NACA 0012 validation data - downloaded 2026-12-16 
+Source pages: https://tmbwg.github.io/turbmodels/naca0012_val.html (mirror of https://turbmodels.larc.nasa.gov/naca0012_val.html), naca0012_grids.html, naca0012_val_sst.html, naca0012_val_sa.html
+
+exp/CLCD_Ladson_expdata.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/CLCD_Ladson_expdata.dat
+exp/CP_Gregory_expdata.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Gregory_expdata.dat
+exp/CL_Gregory_expdata.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/CL_Gregory_expdata.dat
+exp/CP_Ladson.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/CP_Ladson.dat
+exp/0012.abbottdata.cl.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/0012.abbottdata.cl.dat
+exp/0012.abbottdata.cd.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/0012.abbottdata.cd.dat
+exp/0012.mccroskeydata.cl.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/0012.mccroskeydata.cl.dat
+ref_cfd/n0012clcd_cfl3d_sst.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/n0012clcd_cfl3d_sst.dat
+ref_cfd/n0012cp_cfl3d_sst.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/n0012cp_cfl3d_sst.dat
+ref_cfd/n0012cf_cfl3d_sst.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/n0012cf_cfl3d_sst.dat
+ref_cfd/n0012clcd_cfl3d_sa.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/n0012clcd_cfl3d_sa.dat
+ref_cfd/n0012cp_cfl3d_sa.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/n0012cp_cfl3d_sa.dat
+ref_cfd/n0012cf_cfl3d_sa.dat  <-  https://tmbwg.github.io/turbmodels/NACA0012_validation/n0012cf_cfl3d_sa.dat
+grids/naca0012-grids.zip  <-  https://www.nasa.gov/wp-content/uploads/2026/02/naca0012-grids.zip (only 225x65, 449x129, 897x257 2D grids extracted)
+grids/naca0012-grids.zip  <-  https://www.nasa.gov/wp-content/uploads/2026/02/naca0012-grids.zip (only 225x65, 449x129, 897x257 2D grids extracted)

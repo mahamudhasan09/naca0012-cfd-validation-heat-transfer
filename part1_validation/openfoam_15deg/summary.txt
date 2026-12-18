@@ -1,0 +1,51 @@
+NACA 0012 validation - OpenFOAM 14 - alpha = 15 deg, medium grid (449x129)
+=========================================================================
+Case: NASA Turbulence Modeling Resource 2D NACA 0012 validation
+Setup:     identical to run_10deg_medium (same mesh, solver, schemes, BCs, turbulence
+           inflow, relaxation). Only changes: freestream / initial U rotated to 15 deg
+           (cos15, sin15, 0) and forceCoeffs liftDir = (-sin15, cos15, 0),
+           dragDir = (cos15, sin15, 0).
+Conditions: Re = 6e6 (chord 1 m, U = 1 m/s), incompressible
+Mesh:      NASA TMR C-grid n0012_449-129 (57,344 cells). y+ on airfoil: mean 0.33, max 1.18
+Solver:    foamRun / incompressibleFluid, steady SIMPLEC, 2nd-order linearUpwind, k-omega SST
+Run:       4 cores (MPI), 20,000 iterations in 906 s (15.1 min), first attempt, no
+           divergence, no fallback (relaxation / upwind / restart) needed.
+Convergence: CL and CD constant to 4 digits after ~3,000 iterations and to 9 digits
+           after ~6,000. Final residuals: p 1.7e-9, Ux 3.4e-9, Uy 3.3e-9, k 7.2e-8,
+           omega 7.1e-11. Residuals and force coefficients both flat (see residuals.png,
+           CL_CD_history.png). Std. dev. over last 100 its: CL 8e-10, CD 1e-10.
+
+RESULTS (alpha = 15 deg, averaged over last 100 iterations)
+                                     CL        CD        CM(c/4)    dCL       dCD
+OpenFOAM 14 SST, 449x129            1.5142    0.01928   -0.0183
+Ladson exp. 80 grit, 15.26 deg      1.5129    0.01900                +0.1 %    +1.5 %
+Ladson 80 grit, interp. to 15.00    1.4938    0.01831                +1.4 %    +5.3 %
+CFL3D SST, 897x257 (NASA), 15 deg   1.5068    0.02219                +0.5 %   -13.1 %
+
+Note on the comparison: Ladson's nearest point is at 15.26 deg, 0.26 deg higher than
+the CFD angle, so it carries ~+0.02 in CL. The interpolated 15.00 deg values are the
+like-for-like comparison: lift +1.4 %, drag +5.3 % vs experiment.
+
+Surface Cp: on top of the CFL3D SST curve and close to Gregory & O'Reilly, including
+the suction peak (Cp min = -10.86); Ladson's free-transition Cp has a lower peak, as
+expected for free vs. tripped transition. See Cp_surface.png.
+
+Comparison with 10 deg (run_10deg_medium)
+                    CL       CD        dCL vs Ladson   dCD vs Ladson
+  10 deg            1.0744   0.01125   +0.3 %          -6.3 %
+  15 deg            1.5142   0.01928   +1.4 % *        +5.3 % *     (* vs. interp. 15.00 deg)
+Lift slope 10->15 deg: 0.088 per deg (Ladson 80 grit, 10.12->15.26 deg: 0.086 per deg).
+
+Notes / open points
+- Steady RANS converged cleanly at 15 deg: no large separated region is
+  visible near the trailing edge in velocity_contour.png; stall for this airfoil is ~17 deg.
+- Drag vs CFL3D is 13 % lower; same likely reasons as at 10 deg (finer NASA grid,
+  SST variant, point-vortex far-field correction in CFL3D).
+
+Files
+  summary.txt, forces_15deg.csv (iteration, CM, CD, CL), forceCoeffs.dat, residuals.dat,
+  residuals.png, CL_CD_history.png, Cp_surface.png, wall_Cp.csv, velocity_contour.png,
+  pressure_contour.png, results.json,
+  case_setup/ (0, constant, system, logs, yPlus.dat, scripts/ incl. post_15deg.py)
+Full case with mesh and 20000 fields: WSL ~/OpenFOAM/mahamudul_hasan-14/run/naca0012_15deg_medium
+Data sources: ../data/sources.txt

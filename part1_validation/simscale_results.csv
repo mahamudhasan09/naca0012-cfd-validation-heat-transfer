@@ -1,0 +1,11 @@
+case,alpha_deg,mesh,cells,CL,CD,CM,core_hours,notes
+SimScale SST,10,Moderate (original),218500,1.07337,0.0119998,0.00647,,from copied official project run; avg last 100 iters
+SimScale SST,5,Moderate (original),218500,0.554394,0.0084936,0.00093,13.93,10000 iters; avg last 100
+OpenFOAM SST (PC),10,NASA 449x129,57344,1.0744,0.01125,,,run_10deg_medium
+Ladson 80grit,5 (interp),exp,,0.536,0.00852,,,interp 4.04/6.09
+Ladson 80grit,10.12,exp,,1.0707,0.01201,,,
+SimScale SST,10,Mesh 32 (coarse; sizes x2),89100,1.099089,0.0122184,0.00116,,10000 iters; avg last 100
+SimScale SST,0.05 (clone of 5 deg setup),Moderate (original),218500,0.005795,0.0077209,-0.00009,,10000 iters; avg last 100; 21.5 min
+Ladson 80grit,-0.05,exp,,-0.0126,0.00809,,,
+OpenFOAM SST (PC),15,NASA 449x129,57344,1.5142,0.01928,-0.0183,,run_15deg_medium; 20000 iters
+Ladson 80grit,15.26,exp,,1.5129,0.0190,,,

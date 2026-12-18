@@ -1,0 +1,40 @@
+NACA 0012 validation - OpenFOAM 14 - alpha = 10 deg, medium grid (449x129)
+=========================================================================
+Case: NASA Turbulence Modeling Resource 2D NACA 0012 validation
+Conditions: Re = 6e6 (chord 1 m, U = 1 m/s, nu = 1.6667e-7 m2/s), incompressible
+            (NASA reference: M = 0.15, effectively incompressible)
+Mesh:      NASA TMR C-grid n0012_449-129 (57,344 cells, 256 faces on airfoil,
+           far field ~500 chords), converted with case_setup/scripts/p2d_to_gmsh.py
+           + gmshToFoam. y+ on airfoil: mean 0.29, max 0.78 (resolved wall, no wall functions)
+Solver:    foamRun / incompressibleFluid, steady SIMPLEC, 2nd-order linearUpwind
+Turbulence: k-omega SST (OpenFOAM kOmegaSST), freestream Tu = 0.052 %,
+           nut/nu = 0.009 (TMR values) -> k = 4.056e-7 m2/s2, omega = 270.4 1/s
+BCs:       wall noSlip, k = 0, omegaWallFunction (low-Re mode), nutLowReWallFunction;
+           far field freestreamVelocity / freestreamPressure, inletOutlet for k, omega
+Run:       4 cores (MPI), 20,000 iterations in 875 s (14.6 min), ~23 it/s. CL/CD constant to 5 digits after
+           ~4,000 iterations; residuals p ~1e-9, U ~1e-9, k ~2e-8.
+
+RESULTS (alpha = 10 deg)
+                                   CL        CD        dCL vs exp   dCD vs exp
+OpenFOAM 14 SST, 449x129          1.0744    0.01125
+Ladson exp. (tripped, 10.12 deg)  1.0707    0.01201      +0.3 %       -6.3 %
+CFL3D SST, 897x257 (NASA)         1.0778    0.01236
+FUN3D SST, 897x257 (NASA)         1.0840    0.01253
+OpenFOAM vs CFL3D SST                                    -0.3 %       -9.0 %
+
+Surface Cp: matches CFL3D SST and Gregory & O'Reilly experiment closely, including
+the suction peak (Cp min = -5.58) - see Cp_surface.png.
+
+Notes / open points
+- Lift agrees within 0.5 % of experiment and NASA SST.
+- Drag is 6-9 % lower than experiment / NASA SST. Candidate reasons to check in the
+  mesh study: grid level (NASA refs are on the finer 897x257 grid), SST variant
+  differences (OpenFOAM kOmegaSST vs NASA "SST" (Menter 2003 / SSTm), production
+  limiter), freestream turbulence decay over 500 chords, and CFL3D's point-vortex
+  far-field correction (not used here).
+
+Files
+  residuals.png, CL_CD_history.png, Cp_surface.png, velocity_contour.png,
+  pressure_contour.png, wall_Cp.csv, forceCoeffs.dat, residuals.dat,
+  case_setup/ (0, constant, system, scripts, checkMesh log)
+Data sources: ../data/sources.txt
