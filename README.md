@@ -20,6 +20,7 @@ The full write-up is in [`reports/NACA0012_CFD_Portfolio_Rabby.pdf`](reports/NAC
 
 ![Lift and drag vs NASA data](part1_validation/plots/NACA0012_lift_drag_vs_NASA.png)
 ![Local Nusselt number](part2_heat_transfer/plots/local_Nu_vs_xc.png)
+![Pressure field at 15 deg](part1_validation/plots/pressure_contour_15deg.png)
 
 ## Tools
 
